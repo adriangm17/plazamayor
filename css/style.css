@@ -1847,3 +1847,6 @@ body.xl-mode #view-explorar .xp-top, body.xl-mode #xp-conts, body.xl-mode #xp-so
 .xj-ct-ico .xj-cb span { display:none; }
 .xj-ct-ico .xj-cb i { font-size:20px; }
 .xj-ct-ico .xj-cb.xj-on { opacity:1; box-shadow:0 0 0 2px var(--xp-sand), 0 0 0 4px var(--k); }
+
+/* v9.35 · año del ejemplar como desplegable */
+select.xf-year { width:74px; appearance:none; -webkit-appearance:none; text-align-last:center; cursor:pointer; }

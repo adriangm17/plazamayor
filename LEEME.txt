@@ -243,3 +243,5 @@ v9.31: Explorar (móvil): la barra deslizable de continentes se sustituye por lo
 v9.32: Explorar (móvil): el botón de «Sin clasificar» ya no sale en la fila de continentes (en ordenador sigue). Cache sw: plaza-mayor-v178.
 
 v9.33: Explorar: bolitas de épocas con regla fija: hasta 6 en una fila, de 7 a 12 dos filas de 6 y más de 12 filas de 8 (tamaño igual para todos los países del mismo tramo). Cache sw: plaza-mayor-v179.
+
+v9.35: Mi colección: el año de cada moneda añadida es un desplegable con los años del rango de su ficha (si la ficha no tiene años, se escribe a mano como antes; un año guardado fuera del rango se conserva). El campo «Rango de años» de la ficha del catálogo vuelve a ser de texto. Cache sw: plaza-mayor-v180.

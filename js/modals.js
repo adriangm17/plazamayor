@@ -888,6 +888,14 @@ window.addEventListener('click', () => { if (formatMenuIdx !== -1) { formatMenuI
 
 function itemIsBlank(it) { return !(it && (String(it.year || '').trim() || it.grade || String(it.notes || '').trim() || (it.format && it.format !== DEFAULT_ITEM_FORMAT))); }
 
+/* v9.35: el año del ejemplar es un desplegable con los años del rango de la ficha (si la ficha no tiene años, se sigue escribiendo a mano) */
+function itemYearField(i, it, range, ph) {
+  if (!range || range.max < range.min || range.max - range.min > 400) return `<input type="number" inputmode="numeric" value="${esc(it.year)}" placeholder="${esc(ph)}" oninput="onItemField(${i}, 'year', this.value)" class="xf-field xf-year">`;
+  const cur = String(it.year || '').trim(); let o = `<option value="">Año</option>`, has = !cur;
+  for (let y = range.min; y <= range.max; y++) { const sel = String(y) === cur; if (sel) has = true; o += `<option value="${y}"${sel ? ' selected' : ''}>${y}</option>`; }
+  if (!has) o += `<option value="${esc(cur)}" selected>${esc(cur)}</option>`;   // año guardado que queda fuera del rango: no se pierde
+  return `<select onchange="onItemField(${i}, 'year', this.value)" class="xf-field xf-year" aria-label="Año de la moneda">${o}</select>`;
+}
 function renderCoinItems() {
   const coin = coins.find(c => c.id === activeCoinId);
   const box = document.getElementById('coin-items-container');
@@ -902,7 +910,7 @@ function renderCoinItems() {
   const ph = range ? String(range.min) : 'Año';
   box.innerHTML = items.map((it, i) => `
     <div class="xf-row">
-      <input type="number" inputmode="numeric" value="${esc(it.year)}" placeholder="${esc(ph)}" oninput="onItemField(${i}, 'year', this.value)" class="xf-field xf-year">
+      ${itemYearField(i, it, range, ph)}
       <select onchange="onItemGrade(${i}, this.value)" class="xf-field xf-grade">
         <option value="">—</option>
         ${GRADES.map(g => `<option value="${g}" ${g === it.grade ? 'selected' : ''}>${g}</option>`).join('')}
