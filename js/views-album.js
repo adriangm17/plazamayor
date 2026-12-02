@@ -987,8 +987,8 @@ function renderCoinCard(c, opts) {
   const isPlata = isSilverCoin(c);
   const hasCeca = c.cecaMaterial && c.cecaMaterial.trim() !== '';
   const cardBorderClass = (c.acquired
-      ? ({ F: 'border-[#a3b84a] shadow-[0_0_10px_rgba(163,184,74,0.28)]',      // F: verde pálido amarillento
-           TBD: 'xc-brd-tbd' }[bestGrade(c)]   // v7.08: TBD, borde #e8e240 (clase propia en style.css)
+      ? ({ F: 'xc-brd-f',      // v9.39: F azul eléctrico
+           TBD: 'xc-brd-tbd' }[bestGrade(c)]   // v9.39: TBD blanco (clase propia en style.css)
          || 'border-[color:var(--xp-have)] shadow-[0_0_10px_rgba(var(--xp-have-rgb),0.25)]')
       : (isPlata ? 'xc-brd-silver' : 'xc-miss-brd'));   // las que faltan: #ff5757 (v7.01); las de rareza PLATA que faltan: #8f9cbc (v7.08)
 
@@ -1027,7 +1027,7 @@ function renderCoinCard(c, opts) {
       ontouchmove="handleCoinTouchMove(event)"
       onclick="handleCoinClick(event, '${id}')"`}
       ${isBase ? `data-vkey="${esc(compactGroupKey(c))}" data-vok="${(opts.ok || []).map(esc).join(',')}"` : ''}
-      class="xc ${cardBorderClass}${c.acquired ? ' xc-own' : ''}${(isBase && c.acquired && opts.group.some(x => !x.acquired)) ? ' xc-partial' : ''}">
+      class="xc ${cardBorderClass}${c.acquired ? ' xc-own' : ''}${(isBase && c.acquired && opts.group.some(x => !x.acquired)) ? ' xc-partial' : ''}${(isBase && opts.group.some(x => (x.items || []).some(i => i && i.grade === 'F'))) ? ' xc-fvar' : ''}">
 
       ${typeDot}
       ${topLeft}

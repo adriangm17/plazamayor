@@ -995,8 +995,9 @@ select.xe-in { cursor:pointer; }
 /* ===== v7.08 ===== */
 /* Fichas del Álbum: borde un poco más grueso */
 .xc { border-width:4.5px; }
-/* Estado TBD (conseguidas): borde #e8e240 */
-.xc.xc-brd-tbd { border-color:#e8e240; box-shadow:0 0 10px rgba(232,226,64,.28); }
+/* Estado TBD (conseguidas): borde #c1ff72 (v9.38) */
+.xc.xc-brd-tbd { border-color:#04dc81; box-shadow:0 0 10px rgba(4,220,129,.35); }
+.xc.xc-brd-f { border-color:#a3b84a; box-shadow:0 0 10px rgba(163,184,74,.28); }  /* v9.40: F vuelve al verde oliva */
 /* Rareza PLATA que aún no se tiene: borde #8f9cbc (en vez del rojo de las que faltan) */
 .xc.xc-brd-silver { border-color:#8f9cbc; }
 
@@ -1046,15 +1047,10 @@ select.xe-in { cursor:pointer; }
 
 /* Opción 2: marca visual — franja translúcida en diagonal (esquina sup. izquierda → inf. derecha) en las fichas de monedas que se tienen */
 .xc { --xc-mark:var(--xp-have-rgb); }
-.xc.xc-brd-tbd { --xc-mark:232,226,64; }
-.xc.border-\[\#a3b84a\] { --xc-mark:163,184,74; }
+.xc.xc-brd-tbd { --xc-mark:4,220,129; }   /* v9.38: marca de TBD en #c1ff72, igual que el borde */
+.xc.xc-brd-f { --xc-mark:163,184,74; }
 .opt-mark .xc.xc-own::after { content:""; position:absolute; inset:0; z-index:5; pointer-events:none; border-radius:16px;
-  background:linear-gradient(to top right, transparent calc(50% - 20px), rgba(var(--xc-mark),.5) calc(50% - 20px), rgba(var(--xc-mark),.5) calc(50% + 20px), transparent calc(50% + 20px)); }
-
-/* v8.29: ficha base con alguna variante que falta → en vez de la diagonal, franja horizontal del mismo grosor a la altura de la moneda
-   (moneda de 7rem, 8rem desde sm: centro a 12px + mitad) */
-.opt-mark .xc.xc-own.xc-partial::after { background:linear-gradient(to bottom, transparent 48px, rgba(var(--xc-mark),.5) 48px, rgba(var(--xc-mark),.5) 88px, transparent 88px); }
-@media (min-width:640px) { .opt-mark .xc.xc-own.xc-partial::after { background:linear-gradient(to bottom, transparent 56px, rgba(var(--xc-mark),.5) 56px, rgba(var(--xc-mark),.5) 96px, transparent 96px); } }
+  background:linear-gradient(to top right, transparent calc(50% - 15px), rgba(var(--xc-mark),.5) calc(50% - 15px), rgba(var(--xc-mark),.5) calc(50% + 15px), transparent calc(50% + 15px)); }
 
 /* v7.11: años de la ficha más grandes y legibles (el tamaño exacto lo ajusta fitCardYears) */
 .xc-cell.xc-yr { font-family:'Inter',system-ui,sans-serif; font-weight:800; font-size:15.5px; letter-spacing:0; font-variant-numeric:tabular-nums lining-nums; text-overflow:clip; padding:3px 2px; }
@@ -1850,3 +1846,19 @@ body.xl-mode #view-explorar .xp-top, body.xl-mode #xp-conts, body.xl-mode #xp-so
 
 /* v9.35 · año del ejemplar como desplegable */
 select.xf-year { width:74px; appearance:none; -webkit-appearance:none; text-align-last:center; cursor:pointer; }
+
+/* =============== v9.38 · marca visual en X =============== */
+/* Las dos diagonales se pintan en un único pseudo-elemento con colores sólidos y la transparencia se aplica al conjunto (opacity),
+   así donde se cruzan no se suman (no se forma un rombo más oscuro).
+   Ficha completa o sin variantes: X (sup. izq. → inf. der. + sup. der. → inf. izq.).
+   Ficha base con variantes que faltan (.xc-partial): una sola diagonal; si alguna variante está en F (.xc-fvar), esa línea va en el color de F.
+   Ficha base completa con alguna variante en F: una de las dos líneas va en el color de F. */
+.xc { --xc-mark2:var(--xc-mark); }
+.xc.xc-fvar { --xc-mark2:163,184,74; }
+.xc.xc-fvar.xc-partial { --xc-mark:163,184,74; }
+.opt-mark .xc.xc-own::after { opacity:.6;
+  background:
+    linear-gradient(to top left, transparent calc(50% - 15px), rgb(var(--xc-mark2)) calc(50% - 15px), rgb(var(--xc-mark2)) calc(50% + 15px), transparent calc(50% + 15px)),
+    linear-gradient(to top right, transparent calc(50% - 15px), rgb(var(--xc-mark)) calc(50% - 15px), rgb(var(--xc-mark)) calc(50% + 15px), transparent calc(50% + 15px)); }
+.opt-mark .xc.xc-own.xc-partial::after { background:linear-gradient(to top right, transparent calc(50% - 15px), rgb(var(--xc-mark)) calc(50% - 15px), rgb(var(--xc-mark)) calc(50% + 15px), transparent calc(50% + 15px)); }
+.opt-mark .xc.xc-own.xc-merge-target::after { opacity:1; }

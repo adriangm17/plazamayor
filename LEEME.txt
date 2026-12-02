@@ -247,3 +247,11 @@ v9.33: Explorar: bolitas de épocas con regla fija: hasta 6 en una fila, de 7 a 
 v9.35: Mi colección: el año de cada moneda añadida es un desplegable con los años del rango de su ficha (si la ficha no tiene años, se escribe a mano como antes; un año guardado fuera del rango se conserva). El campo «Rango de años» de la ficha del catálogo vuelve a ser de texto. Cache sw: plaza-mayor-v180.
 
 v9.36: Editar país: el desplegable de zona geográfica sale agrupado por continente (Europa y sus zonas, Asia y sus zonas…) en el mismo orden del modo edición de Explorar; lo mismo en el selector de zona al añadir un país. Cache sw: plaza-mayor-v181.
+
+v9.37: Marca visual de las monedas conseguidas: ahora es una X (dos diagonales) en las fichas completas o sin variantes; las fichas base con variantes que faltan llevan una sola diagonal (ya no la franja horizontal); en una ficha base completa con alguna variante en F, una de las dos líneas toma el color de F; el color de la marca de TBD pasa a azul eléctrico. Cache sw: plaza-mayor-v182.
+
+v9.38: Marca visual: en una ficha base incompleta con alguna variante en F la línea va en el color de F; donde se cruzan las dos líneas de la X no se suman (misma transparencia que el resto); el color de TBD (marca y borde de la ficha) pasa a #c1ff72. Cache sw: plaza-mayor-v183.
+v9.39: nuevos colores de estado. F (mal estado, a reemplazar) = azul eléctrico #2f6bff; TBD (temporal, pendiente de valorar) = blanco. Afecta a borde, marca X/diagonal y sombra. Ya no se parecen a los colores de rareza.
+v9.40: F vuelve al verde oliva #a3b84a; TBD pasa a #04dc81 (borde, sombra y marca).
+v9.41: lineas de la marca visual un 25% mas estrechas (40px -> 30px), tanto en una como en dos.
+v9.42: marca visual al 60% de opacidad (antes 50%).
