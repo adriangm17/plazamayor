@@ -222,8 +222,13 @@ function setCountryContinent(countryId, value) {
 // Rellena el desplegable de zona de la ventana "Editar país"
 function fillZoneSelect(selected) {
   const sel = document.getElementById('input-edit-country-continent');
-  sel.innerHTML = '<option value="">Automático</option>' + [...allZones(), UNCLASSIFIED].map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join('');
+  sel.innerHTML = '<option value="">Automático</option>' + zoneOptionsHtml(true);
   sel.value = selected || '';
+}
+// v9.36: desplegable de zonas agrupado por continente, en el orden que tienes marcado en el modo edición (Europa y sus zonas, Asia y sus zonas…)
+function zoneOptionsHtml(withUnclassified) {
+  const groups = editBlocks().map(b => `<optgroup label="${esc(b.c)}">${b.zones.map(z => `<option value="${esc(z)}">${esc(z === b.c ? 'General' : z)}</option>`).join('')}</optgroup>`).join('');
+  return groups + (withUnclassified ? `<option value="${esc(UNCLASSIFIED)}">${esc(UNCLASSIFIED)}</option>` : '');
 }
 
 let exploreAddZone = '';   // zona cuyo selector de países está abierto
@@ -292,7 +297,7 @@ function toggleAddCountryRow() {
   if (btn) btn.classList.toggle('xp-on', open);
   if (open) {
     const sel = document.getElementById('new-country-zone');
-    if (sel) sel.innerHTML = '<option value="">Sin clasificar</option>' + allZones().map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join('');
+    if (sel) sel.innerHTML = '<option value="">Sin clasificar</option>' + zoneOptionsHtml(false);
     const i = document.getElementById('new-country-name'); if (i) i.focus();
   }
 }
