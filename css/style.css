@@ -1361,6 +1361,7 @@ body.xp-scrolled #view-indice .xp-tools { visibility:visible; opacity:1; pointer
   background:#2f3d52; border:4.5px solid #8aa0b8; color:var(--xp-sand-l); overflow:hidden; user-select:text; }
 .xn-pill { display:flex; align-items:center; justify-content:center; width:100%; box-sizing:border-box; min-height:34px; padding:6px 14px; margin:0 0 8px; border-radius:17px; border:0; background:var(--xp-sand); color:#2f3d52;
   font-family:'Poppins',sans-serif; font-style:italic; font-weight:800; font-size:16px; letter-spacing:.01em; line-height:1.15; text-align:center; overflow-wrap:anywhere; flex:none; }
+.xn-pill { text-wrap:balance; }
 .xn-pill-btn { cursor:pointer; justify-content:space-between; gap:8px; text-align:left; }
 .xn-pill-btn > span { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:clip; text-align:center; }
 .xn-pill-btn i { font-size:11px; opacity:.7; flex:none; }
@@ -1397,6 +1398,11 @@ body.xp-scrolled #view-indice .xp-tools { visibility:visible; opacity:1; pointer
 /* v8.42: imagen de detalle como elemento de la lista de la nota */
 .xn-img-item { display:block; border-radius:17px; border:0; margin:0 auto 8px; flex:none; object-fit:contain; max-width:100%; }
 .xn-pill > span { flex:1 1 auto; min-width:0; overflow:hidden; }
+/* v9.43: bloque de texto: como la burbuja de denominación de las fichas (fondo claro, Poppins cursiva 800, 15 px, minúsculas y mayúsculas) */
+.xn-body .xn-textbox { box-sizing:border-box; width:100%; margin:0 0 8px; padding:8px 10px; border-radius:10px; background:var(--xp-sand-l); color:var(--xp-plum);
+  font-family:'Poppins',sans-serif; font-style:italic; font-weight:800; font-size:15px; line-height:1.25; text-align:left; hyphens:auto; -webkit-hyphens:auto; overflow-wrap:break-word; flex:none; }
+.xn-body .xn-textbox p { margin:0 0 5px; } .xn-body .xn-textbox p:last-child, .xn-body .xn-textbox ul:last-child { margin-bottom:0; }
+.xn-body .xn-textbox li::before { background:var(--xp-plum); }
 .xn-card.xn-edit { -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
 .xn-card.xn-edit * { -webkit-touch-callout:none; }
 .xn-prev { object-fit:contain; }

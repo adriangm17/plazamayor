@@ -1220,6 +1220,8 @@ function noteTextHtml(text) {
 const noteOpenIdx = {};
 // v8.42: imagen de detalle como elemento de la lista: de lado a lado de la ficha (respetando sus márgenes), con esquinas redondeadas como las burbujas
 function noteImgItem(s) { return (typeof s.image === 'string' && s.image.startsWith('data:image/')) ? `<img class="xn-img xn-img-item" src="${s.image}" alt="">` : ''; }
+// v9.43: bloque de TEXTO: burbuja blanca como la denominación de las fichas (misma fuente y tamaño), texto alineado a la izquierda
+function noteTextItem(s) { return `<div class="xn-textbox">${noteTextHtml(s.body)}</div>`; }
 function noteHasContext(s) { return !!((s.text && s.text.trim()) || (Array.isArray(s.images) && s.images.length)); }
 // v8.41: imágenes pequeñas dentro del contexto de un concepto; se escalan al ancho de la nota
 function noteImagesHtml(s) {
@@ -1232,9 +1234,9 @@ function noteCardHtml(p, n) {
   let body;
   if (open >= 0) {
     const s = secs[open];
-    body = s.image ? noteImgItem(s) : `<div class="xn-pill xn-pill-full">${esc(s.title)}</div><div class="xn-text">${noteTextHtml(s.text)}</div>${noteImagesHtml(s)}`;
+    body = typeof s.body === 'string' ? noteTextItem(s) : s.image ? noteImgItem(s) : `<div class="xn-pill xn-pill-full">${esc(s.title)}</div><div class="xn-text">${noteTextHtml(s.text)}</div>${noteImagesHtml(s)}`;
   } else {
-    body = secs.map((s, i) => s.image ? noteImgItem(s) : noteHasContext(s)
+    body = secs.map((s, i) => typeof s.body === 'string' ? noteTextItem(s) : s.image ? noteImgItem(s) : noteHasContext(s)
       ? `<button type="button" class="xn-pill xn-pill-btn" onclick="event.stopPropagation();noteOpenConcept('${jsArg(p.id)}','${jsArg(n.id)}',${i})"><span>${esc(s.title)}</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>`
       : `<div class="xn-pill"><span>${esc(s.title)}</span></div>`).join('');
   }
@@ -1276,7 +1278,14 @@ function fitNoteBubbles(root) {
     const t = el.querySelector(':scope > span') || el;
     const over = () => t.scrollWidth > t.clientWidth + 1;
     while (over() && fs > 14) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
-    if (over()) el.style.whiteSpace = 'normal';   // demasiado largo aun a 14 px: en vez de reducirlo más, pasa a dos líneas (o más)
+    if (over()) {
+      /* v9.43: demasiado largo aun a 14 px → varias líneas, cortando SOLO entre palabras (nunca una palabra por la mitad).
+         Si alguna palabra sola no cabe en el ancho, se reduce la letra (hasta 11 px) hasta que quepa entera; el texto queda repartido y centrado. */
+      el.style.whiteSpace = 'normal'; el.style.overflowWrap = 'normal'; el.style.wordBreak = 'normal';
+      fs = full ? 18 : 16; el.style.fontSize = fs + 'px';
+      while (over() && fs > 11) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+      if (over()) el.style.overflowWrap = 'anywhere';   // palabra imposible incluso a 11 px: único caso en que se parte
+    }
   });
   fitNoteImages(root);
 }

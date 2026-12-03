@@ -494,7 +494,8 @@ function noteBlockHead(d, label) {
   h.querySelector('.xn-down').onclick = () => { const n = d.nextElementSibling; if (n) d.parentNode.insertBefore(n, d); };
   h.querySelector('.xn-del').onclick = () => {
     if (document.querySelectorAll('#note-sections .xn-sec').length > 1) d.remove();
-    else if (d._kind === 'concept') { d.querySelector('.xn-sec-title').value = ''; d.querySelector('.xn-sec-text').value = ''; }
+    else if (d._kind === 'concept') { d.querySelector('.xn-sec-title').value = ''; }
+    else if (d._kind === 'text') { d.querySelector('.xn-sec-body').value = ''; }
     else d.remove();
   };
   return h;
@@ -509,14 +510,19 @@ function noteSectionBlock(sec) {
     d.appendChild(im);
     return d;
   }
+  if (sec && typeof sec.body === 'string') {   // v9.43: bloque de TEXTO (burbuja blanca, texto largo)
+    d._kind = 'text';
+    d.appendChild(noteBlockHead(d, '<span class="xn-blabel"><i class="fa-solid fa-align-left"></i> Texto</span>'));
+    const tb = document.createElement('textarea'); tb.className = 'xe-in xn-sec-body'; tb.rows = 4; tb.maxLength = 1200;
+    tb.placeholder = 'Texto largo (no es un título). Las líneas que empiecen por * o - salen como lista';
+    tb.style.cssText = 'resize:vertical;line-height:1.35;margin-top:6px'; tb.value = sec.body;
+    d.appendChild(tb);
+    return d;
+  }
   d._kind = 'concept'; d._imgs = Array.isArray(sec.images) ? sec.images.slice() : [];   // imágenes antiguas (8.41) dentro del concepto: se conservan
+  d._text = sec.text || '';   // v9.43: el contexto ya no se edita, pero el de conceptos antiguos se conserva tal cual
   d.appendChild(noteBlockHead(d, '<input type="text" class="xe-in xe-strong xn-sec-title" maxlength="60" placeholder="Concepto (ej.: Corona de tres puntas)">'));
-  const ta = document.createElement('textarea'); ta.className = 'xe-in xn-sec-text'; ta.rows = 4; ta.maxLength = 1200;
-  ta.placeholder = 'Contexto (opcional). Se ve al pulsar el concepto. Las líneas que empiecen por * o - salen como lista';
-  ta.style.cssText = 'resize:vertical;line-height:1.35;margin-top:6px';
-  d.appendChild(ta);
   d.querySelector('.xn-sec-title').value = sec.title || '';
-  ta.value = sec.text || '';
   return d;
 }
 // Reduce la imagen a 640 px de ancho máximo (WebP) para que ocupe poco dentro de los datos de la nube
@@ -546,6 +552,12 @@ function addNoteSection(sec) {
   box.appendChild(el);
   if (!sec) { const i = el.querySelector('.xn-sec-title'); if (i) i.focus(); el.scrollIntoView({ block: 'nearest' }); }
 }
+function addNoteText() {
+  const el = noteSectionBlock({ body: '' });
+  document.getElementById('note-sections').appendChild(el);
+  const t = el.querySelector('.xn-sec-body'); if (t) t.focus();
+  el.scrollIntoView({ block: 'nearest' });
+}
 function addNoteImage(input) {
   const f = input.files[0]; input.value = '';
   if (!f) return;
@@ -563,7 +575,7 @@ function openNoteModal(periodId, noteId) {
   document.getElementById('note-id').value = n ? n.id : '';
   const box = document.getElementById('note-sections'); box.innerHTML = '';
   const secs = n ? noteSections(n) : [];
-  (secs.length ? secs : [{ title: '', text: '' }]).forEach(s => addNoteSection(s.image ? s : Object.assign({ title: '', text: '' }, s)));
+  (secs.length ? secs : [{ title: '', text: '' }]).forEach(s => addNoteSection((s.image || typeof s.body === 'string') ? s : Object.assign({ title: '', text: '' }, s)));
   document.getElementById('note-modal-title').textContent = n ? 'Editar nota' : 'Nueva nota';
   document.getElementById('note-delete').classList.toggle('hidden', !n);
   document.getElementById('note-modal').classList.remove('hidden');
@@ -574,12 +586,13 @@ function saveNoteFromModal() {
   const p = periodById(document.getElementById('note-period-id').value); if (!p) return;
   const sections = [...document.querySelectorAll('#note-sections .xn-sec')].map(d => {
     if (d._kind === 'image') return { image: d._image, pos: d._pos };
-    const s = { title: d.querySelector('.xn-sec-title').value.trim(), text: d.querySelector('.xn-sec-text').value.replace(/\s+$/, '') };
+    if (d._kind === 'text') return { body: d.querySelector('.xn-sec-body').value.replace(/\s+$/, '') };
+    const s = { title: d.querySelector('.xn-sec-title').value.trim(), text: d._text || '' };
     if (d._imgs && d._imgs.length) s.images = d._imgs;
     return s;
-  }).filter(s => s.image || s.title || s.text.trim() || (s.images && s.images.length));
-  if (sections.some(s => !s.image && !s.title)) { alert('Cada contexto necesita su concepto (la burbuja).'); return; }
-  if (!sections.length) { alert('Escribe al menos un concepto.'); return; }
+  }).filter(s => typeof s.body === 'string' ? s.body.trim() : (s.image || s.title || (s.text && s.text.trim()) || (s.images && s.images.length)));
+  if (sections.some(s => !s.image && typeof s.body !== 'string' && !s.title)) { alert('Cada concepto necesita su texto en la burbuja.'); return; }
+  if (!sections.length) { alert('Escribe al menos un concepto o un texto.'); return; }
   if (!Array.isArray(p.notes)) p.notes = [];
   const id = document.getElementById('note-id').value;
   const n = id ? p.notes.find(x => x.id === id) : null;

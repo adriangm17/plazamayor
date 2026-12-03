@@ -255,3 +255,4 @@ v9.39: nuevos colores de estado. F (mal estado, a reemplazar) = azul eléctrico 
 v9.40: F vuelve al verde oliva #a3b84a; TBD pasa a #04dc81 (borde, sombra y marca).
 v9.41: lineas de la marca visual un 25% mas estrechas (40px -> 30px), tanto en una como en dos.
 v9.42: marca visual al 60% de opacidad (antes 50%).
+v9.43: notas de epoca: se quita el contexto de los conceptos (los contextos antiguos se conservan); nuevo bloque "Añadir texto" (burbuja blanca como la denominacion, justificado); ajuste de burbujas: nunca parte una palabra, reduce la letra si hace falta.
