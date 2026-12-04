@@ -1071,6 +1071,15 @@ function checkLinkField(el, okFn) {
   el.style.boxShadow = bad ? 'inset 0 0 0 2px #d92d20' : '';
   return !bad;
 }
+/* v9.47: botón «pegar»: sustituye el contenido del campo por lo que haya en el portapapeles y lo valida */
+async function pasteLinkInto(id) {
+  const el = document.getElementById(id); if (!el) return;
+  try {
+    const t = ((await navigator.clipboard.readText()) || '').trim();
+    if (!t) { alert('No hay nada copiado.'); return; }
+    el.value = t; el.dispatchEvent(new Event('input', { bubbles: true }));
+  } catch (e) { alert('No se pudo leer lo copiado. Permite el acceso al portapapeles o pega manualmente (mantén pulsado el campo).'); }
+}
 function resetLinkFields() { ['new-numista-url', 'new-ucoin-url'].forEach(id => { const e = document.getElementById(id); if (e) e.style.boxShadow = ''; }); }
 
 async function openAdvancedEditFromModal() {

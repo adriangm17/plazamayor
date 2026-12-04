@@ -259,3 +259,4 @@ v9.43: notas de epoca: se quita el contexto de los conceptos (los contextos anti
 v9.44: rareza UR = #cb6ce6 (HR ya era #8c52ff). En Editar ficha, los campos de enlace a Numista y Ucoin admiten "-" (sin enlace posible): no se marca como "falta enlace".
 v9.45: nuevo estado BAZI (borde y marca visual #07e0b3, como TBD); aparece en el desplegable de estado y en Estadisticas.
 v9.46: rareza SET = #ff66c4.
+v9.47: Editar ficha: boton "pegar" al final de los campos de enlace Numista y Ucoin (pega lo copiado y lo valida).
