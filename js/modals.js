@@ -759,7 +759,7 @@ function openCoinModal(id) {
   if (!coin) return;
 
   // Ficha sin fotos ni enlaces: no hay nada que ver, se abre directamente "Editar ficha"
-  if (!coin.hasFront && !coin.hasBack && !(coin.numistaUrl && coin.numistaUrl.trim()) && !(coin.ucoinUrl && coin.ucoinUrl.trim())) {
+  if (!coin.hasFront && !coin.hasBack && !linkSet(coin.numistaUrl) && !linkSet(coin.ucoinUrl)) {
     openAdvancedEditFromModal();
     return;
   }
@@ -793,8 +793,8 @@ function openCoinModal(id) {
   typeChip.style.cssText = `background:${COIN_TYPE_COLORS[type] || COIN_TYPE_COLORS[DEFAULT_COIN_TYPE]};`;
   typeChip.classList.remove('hidden');
 
-  document.getElementById('modal-btn-numista').classList.toggle('xp-lk-off', !(coin.numistaUrl && coin.numistaUrl.trim()));
-  document.getElementById('modal-btn-ucoin').classList.toggle('xp-lk-off', !(coin.ucoinUrl && coin.ucoinUrl.trim()));
+  document.getElementById('modal-btn-numista').classList.toggle('xp-lk-off', !linkSet(coin.numistaUrl));
+  document.getElementById('modal-btn-ucoin').classList.toggle('xp-lk-off', !linkSet(coin.ucoinUrl));
 
   document.getElementById('silver-weight-input').value = coin.silverWeight || '';
   document.getElementById('silver-purity-input').value = coin.silverPurity || '900';
@@ -866,7 +866,7 @@ function calculateSilverValue(persist = true) {
 // Solo se abren enlaces http(s) (una copia de seguridad ajena podría traer "javascript:…")
 function openCoinLink(raw, site) {
   const u = String(raw || '').trim();
-  if (!u) { alert(`Sin enlace de ${site} registrado para esta moneda.`); return; }
+  if (!u || u === '-') { alert(`Sin enlace de ${site} registrado para esta moneda.`); return; }
   let parsed = null;
   try { parsed = new URL(u); } catch (e) {}
   if (!parsed || !/^https?:$/.test(parsed.protocol)) { alert(`El enlace de ${site} no es válido (debe empezar por https://).`); return; }

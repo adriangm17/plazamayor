@@ -1,8 +1,8 @@
 // Versión de la app: se sube en cada iteración (se muestra en la cabecera, junto al aviso de copia)
-const APP_VERSION = '9.43';   // subir en cada entrega: es lo que se ve en Ajustes → Información
+const APP_VERSION = '9.45';   // subir en cada entrega: es lo que se ve en Ajustes → Información
 
 /* ===== UTILIDADES GENERALES (sin estado) ===== */
-const GRADES = ['TBD', 'F', 'VF', 'XF', 'AU', 'UNC'];   // de peor a mejor
+const GRADES = ['TBD', 'BAZI', 'F', 'VF', 'XF', 'AU', 'UNC'];   // de peor a mejor
 /* Formato del ejemplar (solo icono, sin texto). El primero es el valor por defecto.
    Iconos esquemáticos 24×24, trazo de 1.5 con currentColor, para que cuadren con el resto de la interfaz. */
 const ITEM_FORMATS = [
@@ -71,7 +71,7 @@ function getRarityStyle(rarityStr) {
     'RR': 'background-color: #ffbd59; color: #0f172a;',
     'RRR': 'background-color: #ff914d; color: #0f172a;',
     'RRR*': 'background-color: #e2a9f1; color: #0f172a;',
-    'UR': 'background-color: #ff5757; color: #ffffff;',
+    'UR': 'background-color: #cb6ce6; color: #ffffff;',
     'HR': 'background-color: #8c52ff; color: #ffffff;',
     'PLATA': 'background-color: #64748b; color: #ffffff;',
     'SET': 'background-color: #cb6ce6; color: #ffffff;'

@@ -339,7 +339,7 @@ function renderEstadisticas() {
     ${recentHTML(sec, s)}
     ${sec('03', 'Estado de conservación', '', `
       <div class="grid grid-cols-3 gap-2">${['UNC', 'AU', 'XF'].map(tile).join('')}</div>
-      <div class="grid grid-cols-3 gap-2 mt-2">${['VF', 'F', 'TBD'].map(tile).join('')}</div>
+      <div class="grid grid-cols-4 gap-2 mt-2">${['VF', 'F', 'TBD', 'BAZI'].map(tile).join('')}</div>
       ${s.noGrade ? `<p class="xs-hint" style="margin-top:10px">${s.noGrade} ${s.noGrade === 1 ? 'ejemplar sin estado indicado' : 'ejemplares sin estado indicado'}.</p>` : ''}`)}
     ${sec('04', 'Tipo de moneda', '', `<div class="xs-types">${typeRows}</div>`)}
     ${sec('05', 'Mapa de la colección', '', `<div id="stats-map-box">${statsMapInner()}</div>`)}

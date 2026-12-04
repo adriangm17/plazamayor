@@ -988,7 +988,7 @@ function renderCoinCard(c, opts) {
   const hasCeca = c.cecaMaterial && c.cecaMaterial.trim() !== '';
   const cardBorderClass = (c.acquired
       ? ({ F: 'xc-brd-f',      // v9.39: F azul eléctrico
-           TBD: 'xc-brd-tbd' }[bestGrade(c)]   // v9.39: TBD blanco (clase propia en style.css)
+           TBD: 'xc-brd-tbd', BAZI: 'xc-brd-bazi' }[bestGrade(c)]   // v9.39: TBD blanco (clase propia en style.css)
          || 'border-[color:var(--xp-have)] shadow-[0_0_10px_rgba(var(--xp-have-rgb),0.25)]')
       : (isPlata ? 'xc-brd-silver' : 'xc-miss-brd'));   // las que faltan: #ff5757 (v7.01); las de rareza PLATA que faltan: #8f9cbc (v7.08)
 
@@ -1099,7 +1099,7 @@ function openVariantsSheet(key, okStr) {
   const first = g[0];
   document.getElementById('variants-title').textContent = first.denom;
   document.getElementById('variants-subtitle').textContent = [coinCountryName(first), coinPeriodName(first), unionRange(g)].filter(Boolean).join(' · ').toUpperCase();
-  const lk = (url, letter, name) => url
+  const lk = (url, letter, name) => linkSet(url)
     ? `<button type="button" class="xp-lk" title="${name}" aria-label="${name}" onclick="event.stopPropagation();openCoinLink('${jsArg(url)}','${name}')">${letter}</button>`
     : `<span class="xp-lk xp-lk-off" title="${name}: sin enlace">${letter}</span>`;
   document.getElementById('variants-list').innerHTML = g.map((x, i) => {
@@ -1347,8 +1347,11 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { co
 function linkHostOk(url, domain) {
   try { const u = new URL(String(url).trim()); return /^https?:$/.test(u.protocol) && (u.hostname === domain || u.hostname.endsWith('.' + domain)); } catch (e) { return false; }
 }
-function numistaUrlOk(url) { return linkHostOk(url, 'numista.com'); }
-function ucoinUrlOk(url) { return linkHostOk(url, 'ucoin.net'); }
+/* v9.44: «-» = esta ficha no tiene enlace posible: es válido y no se marca como «falta enlace» */
+function linkIsDash(url) { return String(url || '').trim() === '-'; }
+function linkSet(url) { const t = String(url || '').trim(); return !!t && t !== '-'; }
+function numistaUrlOk(url) { return linkIsDash(url) || linkHostOk(url, 'numista.com'); }
+function ucoinUrlOk(url) { return linkIsDash(url) || linkHostOk(url, 'ucoin.net'); }
 function coinLinkProblems(c) {
   const out = [];
   if (!c) return out;

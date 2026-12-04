@@ -1047,7 +1047,8 @@ select.xe-in { cursor:pointer; }
 
 /* Opción 2: marca visual — franja translúcida en diagonal (esquina sup. izquierda → inf. derecha) en las fichas de monedas que se tienen */
 .xc { --xc-mark:var(--xp-have-rgb); }
-.xc.xc-brd-tbd { --xc-mark:4,220,129; }   /* v9.38: marca de TBD en #c1ff72, igual que el borde */
+.xc.xc-brd-tbd { --xc-mark:4,220,129; }
+.xc.xc-brd-bazi { border-color:#07e0b3; box-shadow:0 0 10px rgba(7,224,179,.35); --xc-mark:7,224,179; }   /* v9.45: estado BAZI */   /* v9.38: marca de TBD en #c1ff72, igual que el borde */
 .xc.xc-brd-f { --xc-mark:163,184,74; }
 .opt-mark .xc.xc-own::after { content:""; position:absolute; inset:0; z-index:5; pointer-events:none; border-radius:16px;
   background:linear-gradient(to top right, transparent calc(50% - 15px), rgba(var(--xc-mark),.5) calc(50% - 15px), rgba(var(--xc-mark),.5) calc(50% + 15px), transparent calc(50% + 15px)); }
