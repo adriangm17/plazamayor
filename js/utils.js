@@ -1,5 +1,5 @@
 // Versión de la app: se sube en cada iteración (se muestra en la cabecera, junto al aviso de copia)
-const APP_VERSION = '9.45';   // subir en cada entrega: es lo que se ve en Ajustes → Información
+const APP_VERSION = '9.46';   // subir en cada entrega: es lo que se ve en Ajustes → Información
 
 /* ===== UTILIDADES GENERALES (sin estado) ===== */
 const GRADES = ['TBD', 'BAZI', 'F', 'VF', 'XF', 'AU', 'UNC'];   // de peor a mejor
@@ -74,7 +74,7 @@ function getRarityStyle(rarityStr) {
     'UR': 'background-color: #cb6ce6; color: #ffffff;',
     'HR': 'background-color: #8c52ff; color: #ffffff;',
     'PLATA': 'background-color: #64748b; color: #ffffff;',
-    'SET': 'background-color: #cb6ce6; color: #ffffff;'
+    'SET': 'background-color: #ff66c4; color: #ffffff;'
   };
   return colors[cleanRarity] || 'background-color: #1e293b; color: #ffffff;';
 }

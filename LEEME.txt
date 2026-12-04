@@ -258,3 +258,4 @@ v9.42: marca visual al 60% de opacidad (antes 50%).
 v9.43: notas de epoca: se quita el contexto de los conceptos (los contextos antiguos se conservan); nuevo bloque "Añadir texto" (burbuja blanca como la denominacion, justificado); ajuste de burbujas: nunca parte una palabra, reduce la letra si hace falta.
 v9.44: rareza UR = #cb6ce6 (HR ya era #8c52ff). En Editar ficha, los campos de enlace a Numista y Ucoin admiten "-" (sin enlace posible): no se marca como "falta enlace".
 v9.45: nuevo estado BAZI (borde y marca visual #07e0b3, como TBD); aparece en el desplegable de estado y en Estadisticas.
+v9.46: rareza SET = #ff66c4.
