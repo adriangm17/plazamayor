@@ -399,6 +399,7 @@
           <span class="xf-pill xf-line xf-grow" id="modal-grid-material">Variante A</span>
           <span id="modal-type-chip" class="xf-chip xf-type hidden"></span>
         </div>
+        <div id="modal-cecas" class="xf-cecas hidden"></div>
       </div>
 
       <!-- Monedas que tengo: año · conservación · formato · notas -->
@@ -458,6 +459,15 @@
             <input type="text" id="new-denom" required placeholder="Ej: 25 ptas" class="xe-in"></div>
           <div class="xe-f xe-c4"><label>Ceca / variante</label>
             <input type="text" id="new-ceca-material" placeholder="Ej: Variante A" class="xe-in"></div>
+          <div class="xe-f" style="grid-column:span 12" id="ceca-edit-box">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="new-ceca-on" onchange="cecaEditToggle()"> Esta moneda tiene cecas (cada ejemplar elige la suya)</label>
+            <div id="ceca-edit-body" class="hidden" style="margin-top:6px">
+              <div class="xe-row" style="margin-bottom:6px"><span style="font-size:12px;font-weight:700">Mostrar como</span>
+                <select id="new-ceca-mode" class="xe-in" style="width:auto" onchange="cecaEditRender()"><option value="icon">Iconos</option><option value="text">Texto</option></select></div>
+              <div id="ceca-edit-rows"></div>
+              <button type="button" class="xe-btn xe-soft" style="margin-top:6px" onclick="cecaEditAdd()"><i class="fa-solid fa-plus"></i> Añadir ceca</button>
+            </div>
+          </div>
           <div class="xe-f xe-c4"><label>KM#</label>
             <input type="text" id="new-km" placeholder="Ej: KM#677" class="xe-in" autocomplete="off" oninput="cleanKmField(this)"></div>
           <div class="xe-f xe-c4"><label>Rareza</label>

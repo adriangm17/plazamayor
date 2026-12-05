@@ -1,5 +1,5 @@
 // Versión de la app: se sube en cada iteración (se muestra en la cabecera, junto al aviso de copia)
-const APP_VERSION = '9.48';   // subir en cada entrega: es lo que se ve en Ajustes → Información
+const APP_VERSION = '9.51';   // subir en cada entrega: es lo que se ve en Ajustes → Información
 
 /* ===== UTILIDADES GENERALES (sin estado) ===== */
 const GRADES = ['TBD', 'BAZI', 'F', 'VF', 'XF', 'AU', 'UNC'];   // de peor a mejor
@@ -139,3 +139,21 @@ window.addEventListener('DOMContentLoaded', () => {
   new MutationObserver(queueFitText).observe(document.body, { childList: true, subtree: true, characterData: true });
 });
 window.addEventListener('resize', queueFitText);
+
+
+/* ===== v9.49 · CECAS =====
+   coin.cecas = [{ n:'Lechuza', i:'crow' }]  (i = icono Font Awesome, opcional) · coin.cecaMode = 'icon' | 'text'
+   Cada ejemplar elige su ceca: item.ceca = 'Lechuza'. Una ceca está conseguida si algún ejemplar con estado la lleva. */
+/* v9.50: iconos propios (silueta PNG usada como máscara, se tiñe con el color del texto): 'x-chouette' = lechuza */
+const CECA_CUSTOM = ['x-chouette'];
+const CECA_ICONS = [...CECA_CUSTOM, 'crow','dove','fish','fish-fins','bug','horse-head','paw','cat','dog','frog','otter','hippo','spider','dragon','kiwi-bird','feather','star','moon','sun','heart','bolt','fire','water','snowflake','mountain','tree','leaf','seedling','wheat-awn','crown','shield-halved','key','anchor','ship','bell','gem','cross','hat-wizard'];
+function coinCecas(c) { return (c && Array.isArray(c.cecas)) ? c.cecas.filter(x => x && String(x.n || '').trim()) : []; }
+function cecaOwnedSet(c) {
+  const s = new Set();
+  (Array.isArray(c && c.items) ? c.items : []).forEach(i => { if (i && i.ceca && String(i.grade || '').trim()) s.add(String(i.ceca)); });
+  return s;
+}
+function cecaGlyph(ic, extra, d) { if (ic === 'img') return d ? `<i class="ceca-x${extra ? ' ' + extra : ''}" style="--cm:url(${d})"></i>` : '';
+  return ic ? (String(ic).startsWith('x-') ? `<i class="ceca-x ceca-${esc(ic)}${extra ? ' ' + extra : ''}"></i>` : `<i class="fa-solid fa-${esc(ic)}${extra ? ' ' + extra : ''}"></i>`) : ''; }
+function cecaIconHtml(ce, extra) { return ce && ce.i ? cecaGlyph(ce.i, extra, ce.d) : ''; }
+function cecaMissing(c) { const t = coinCecas(c); if (!t.length) return false; const o = cecaOwnedSet(c); return t.some(x => !o.has(x.n)); }

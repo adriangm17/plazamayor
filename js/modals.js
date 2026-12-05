@@ -775,6 +775,7 @@ function openCoinModal(id) {
   document.getElementById('modal-grid-km').innerText = coin.km || 'KM# -';
   document.getElementById('modal-flag').style.background = country ? flagLayers(country) : '';
   setMaterialBox(coin);
+  renderModalCecas(coin);
 
   // La rareza solo se muestra aquí; se cambia desde "Editar ficha"
   const chip = document.getElementById('modal-rarity-chip');
@@ -922,7 +923,7 @@ function renderCoinItems() {
   const range = parseYearRange(coin.range);
   const ph = range ? String(range.min) : 'Año';
   box.innerHTML = items.map((it, i) => `
-    <div class="xf-row">
+    <div class="xf-row${coinCecas(coin).length ? ' xf-hasceca' : ''}">
       ${itemYearField(i, it, range, ph)}
       <select onchange="onItemGrade(${i}, this.value)" class="xf-field xf-grade">
         <option value="">—</option>
@@ -930,10 +931,27 @@ function renderCoinItems() {
       </select>
       ${formatPickerHtml(i, it)}
       <input type="text" value="${esc(it.notes)}" placeholder="NOTAS" oninput="onItemField(${i}, 'notes', this.value)" class="xf-field xf-notes">
+      ${coinCecas(coin).length ? `<select onchange="onItemField(${i}, 'ceca', this.value); renderModalCecas()" class="xf-field xf-ceca" aria-label="Ceca"><option value="">Ceca…</option>${coinCecas(coin).map(ce => `<option value="${esc(ce.n)}"${ce.n === it.ceca ? ' selected' : ''}>${esc(ce.n)}</option>`).join('')}${(it.ceca && !coinCecas(coin).some(ce => ce.n === it.ceca)) ? `<option value="${esc(it.ceca)}" selected>${esc(it.ceca)}</option>` : ''}</select>` : ''}
       <button type="button" onclick="removeCoinItem(${i})" class="xf-trash" title="Quitar esta moneda" aria-label="Quitar esta moneda"><i class="fa-solid fa-xmark"></i></button>
     </div>
   `).join('');
+  renderModalCecas(coin);
   fitCoinSheet();
+}
+
+/* v9.49: burbujas de cecas bajo la fila de bandera · ceca · tipo: encendida = conseguida, apagada = falta */
+function renderModalCecas(coin) {
+  coin = coin || coins.find(c => c.id === activeCoinId);
+  const box = document.getElementById('modal-cecas'); if (!box) return;
+  const list = coinCecas(coin);
+  if (!list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const own = cecaOwnedSet(coin), asIcon = coin.cecaMode !== 'text';
+  box.innerHTML = list.map(ce => `<span class="xf-cb ${own.has(ce.n) ? 'on' : 'off'}" title="${own.has(ce.n) ? 'Conseguida' : 'Falta'}">${asIcon ? cecaIconHtml(ce) : ''}${esc(ce.n)}</span>`).join('');
+  box.classList.remove('hidden');
+}
+function defaultCecaFor(coin) {
+  const own = cecaOwnedSet(coin), f = coinCecas(coin).find(ce => !own.has(ce.n));
+  return f ? f.n : '';
 }
 
 let itemSaveTimer = null;
@@ -981,8 +999,8 @@ function addCoinItem() {
   if (!coin) return;
   const items = coinItems(coin);
   // Si aún no hay ejemplares, la fila en blanco existente se muestra; si no, se añade una nueva
-  if (items.length === 1 && itemIsBlank(items[0]) && !forceItemEditor) forceItemEditor = true;
-  else items.push(newCoinItem());
+  if (items.length === 1 && itemIsBlank(items[0]) && !forceItemEditor) { forceItemEditor = true; if (coinCecas(coin).length && !items[0].ceca) items[0].ceca = defaultCecaFor(coin); }
+  else { const ni = newCoinItem(); if (coinCecas(coin).length) ni.ceca = defaultCecaFor(coin); items.push(ni); }
   renderCoinItems();
   const last = document.getElementById('coin-items-container').lastElementChild;
   if (last) last.querySelector('input').focus();
@@ -1041,6 +1059,7 @@ function openCreateModal(periodId) {
   document.getElementById('btn-delete-edit-coin').classList.add('hidden');
   document.getElementById('create-modal-title').innerText = 'Añadir Hueco al Álbum';
   document.getElementById('create-form').reset();
+  cecaEditLoad(null);
   document.getElementById('new-img-front').value = ''; document.getElementById('new-img-front').dataset.orig = '';
   document.getElementById('new-img-back').value = ''; document.getElementById('new-img-back').dataset.orig = '';
   document.getElementById('label-file-front').innerText = 'JPG, PNG, WEBP';
@@ -1080,6 +1099,93 @@ async function pasteLinkInto(id) {
     el.value = t; el.dispatchEvent(new Event('input', { bubbles: true }));
   } catch (e) { alert('No se pudo leer lo copiado. Permite el acceso al portapapeles o pega manualmente (mantén pulsado el campo).'); }
 }
+/* ----- v9.49: editor de cecas dentro de «Editar ficha» ----- */
+let cecaEditList = [];   // [{ n, i, o }]  o = nombre original (para renombrar sin perder los ejemplares)
+let cecaPickIdx = -1;
+function cecaEditLoad(coin) {
+  const list = coinCecas(coin);
+  cecaEditList = list.map(ce => ({ n: ce.n, i: ce.i || '', d: ce.d || '', o: ce.n }));
+  cecaPickIdx = -1;
+  document.getElementById('new-ceca-on').checked = list.length > 0;
+  document.getElementById('new-ceca-mode').value = (coin && coin.cecaMode === 'text') ? 'text' : 'icon';
+  cecaEditToggle();
+}
+function cecaEditToggle() {
+  const on = document.getElementById('new-ceca-on').checked;
+  document.getElementById('ceca-edit-body').classList.toggle('hidden', !on);
+  if (on && !cecaEditList.length) cecaEditList.push({ n: '', i: '', d: '', o: '' });
+  cecaEditRender();
+}
+function cecaEditAdd() { cecaEditList.push({ n: '', i: '', d: '', o: '' }); cecaEditRender(); const r = document.querySelectorAll('#ceca-edit-rows input[type=text]'); if (r.length) r[r.length - 1].focus(); }
+function cecaEditDel(k) { cecaEditList.splice(k, 1); cecaPickIdx = -1; cecaEditRender(); }
+function cecaEditName(k, v) { cecaEditList[k].n = v; }
+function cecaEditPick(k) { cecaPickIdx = cecaPickIdx === k ? -1 : k; cecaEditRender(); }
+function cecaEditSetIcon(k, ic, d) { cecaEditList[k].i = ic; cecaEditList[k].d = d || ''; cecaPickIdx = -1; cecaEditRender(); }
+/* v9.51: iconos propios. Se sube una imagen (SVG/PNG/JPG/WEBP) y se convierte a silueta (máscara) de 96 px; queda guardada en la ficha y en una biblioteca de este dispositivo para reutilizarla */
+const CECA_LIB_KEY = 'plaza_ceca_icons';
+function cecaLibGet() { try { const a = JSON.parse(localStorage.getItem(CECA_LIB_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function cecaLibAdd(d) { try { const a = cecaLibGet().filter(x => x !== d); a.unshift(d); localStorage.setItem(CECA_LIB_KEY, JSON.stringify(a.slice(0, 40))); } catch (e) {} }
+function cecaLibDel(idx) { try { const a = cecaLibGet(); a.splice(idx, 1); localStorage.setItem(CECA_LIB_KEY, JSON.stringify(a)); } catch (e) {} cecaEditRender(); }
+function cecaLibUse(k, idx) { const d = cecaLibGet()[idx]; if (d) cecaEditSetIcon(k, 'img', d); }
+function cecaImageToMask(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      try {
+        const S = 96, cv = document.createElement('canvas'); cv.width = cv.height = S;
+        const g = cv.getContext('2d', { willReadFrequently: true });
+        const iw = img.naturalWidth || img.width || S, ih = img.naturalHeight || img.height || S, sc = Math.min(S / iw, S / ih);
+        g.drawImage(img, (S - iw * sc) / 2, (S - ih * sc) / 2, iw * sc, ih * sc);
+        const id = g.getImageData(0, 0, S, S), px = id.data;
+        let transparent = 0; for (let i = 3; i < px.length; i += 4) if (px[i] < 250) transparent++;
+        const useAlpha = transparent > S * S * 0.03;   // con fondo transparente manda el alfa; si no, lo oscuro es la figura y lo claro el fondo
+        for (let i = 0; i < px.length; i += 4) {
+          let a;
+          if (useAlpha) a = px[i + 3];
+          else { const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]; a = lum > 200 ? 0 : lum < 150 ? 255 : Math.round((200 - lum) / 50 * 255); }
+          px[i] = px[i + 1] = px[i + 2] = 0; px[i + 3] = a;
+        }
+        g.putImageData(id, 0, 0);
+        URL.revokeObjectURL(url); resolve(cv.toDataURL('image/png'));
+      } catch (e) { reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('imagen no válida')); };
+    img.src = url;
+  });
+}
+async function cecaEditUpload(k, input) {
+  const f = input.files && input.files[0]; input.value = '';
+  if (!f) return;
+  try { const d = await cecaImageToMask(f); cecaLibAdd(d); cecaEditSetIcon(k, 'img', d); }
+  catch (e) { alert('No se pudo leer esa imagen. Prueba con un SVG o PNG.'); }
+}
+function cecaEditRender() {
+  const box = document.getElementById('ceca-edit-rows'); if (!box) return;
+  const icon = document.getElementById('new-ceca-mode').value !== 'text';
+  box.innerHTML = cecaEditList.map((ce, k) => `
+    <div class="xe-row" style="flex-wrap:nowrap;margin-bottom:4px">
+      ${icon ? `<button type="button" class="xe-ico" style="flex:none" title="Elegir icono" onclick="cecaEditPick(${k})">${ce.i ? cecaGlyph(ce.i, '', ce.d) : '<i class="fa-regular fa-circle"></i>'}</button>` : ''}
+      <input type="text" class="xe-in" style="flex:1;min-width:0" maxlength="24" placeholder="Nombre de la ceca (ej: Lechuza)" value="${esc(ce.n)}" oninput="cecaEditName(${k}, this.value)">
+      <button type="button" class="xe-ico xe-ico-s" style="flex:none" title="Quitar" onclick="cecaEditDel(${k})"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    ${(icon && cecaPickIdx === k) ? `<div class="xe-cpick">${CECA_ICONS.map(ic => `<button type="button" class="${ce.i === ic ? 'on' : ''}" onclick="cecaEditSetIcon(${k}, '${ic}')" title="${ic}">${cecaGlyph(ic)}</button>`).join('')}<button type="button" onclick="cecaEditSetIcon(${k}, '')" title="Sin icono"><i class="fa-solid fa-ban"></i></button><label class="xe-cup" title="Subir un icono propio (SVG, PNG…)"><i class="fa-solid fa-upload"></i> Subir icono<input type="file" accept="image/*" hidden onchange="cecaEditUpload(${k}, this)"></label>${cecaLibGet().length ? `<div class="xe-clib">${cecaLibGet().map((d, j) => `<span class="xe-clib-i"><button type="button" onclick="cecaLibUse(${k}, ${j})" title="Mis iconos">${cecaGlyph('img', '', d)}</button><b onclick="cecaLibDel(${j})" title="Quitar de mis iconos">×</b></span>`).join('')}</div>` : ''}</div>` : ''}`).join('');
+}
+function cecaEditCollect() {
+  if (!document.getElementById('new-ceca-on').checked) return [];
+  const seen = new Set(), out = [];
+  cecaEditList.forEach(ce => { const n = String(ce.n || '').trim(); if (!n || seen.has(n.toLowerCase())) return; seen.add(n.toLowerCase()); out.push(ce.i === 'img' && ce.d ? { n, i: 'img', d: ce.d } : { n, i: ce.i === 'img' ? '' : (ce.i || '') }); });
+  return out;
+}
+// Al renombrar/quitar una ceca, los ejemplares que la tenían la siguen (renombrada) o la pierden (quitada)
+function cecaRemapItems(coin) {
+  const map = {}; cecaEditList.forEach(ce => { if (ce.o) map[ce.o] = String(ce.n || '').trim(); });
+  const valid = new Set(coinCecas(coin).map(ce => ce.n));
+  (Array.isArray(coin.items) ? coin.items : []).forEach(it => {
+    if (!it || !it.ceca) return;
+    const nn = (it.ceca in map) ? map[it.ceca] : it.ceca;
+    if (valid.has(nn)) it.ceca = nn; else delete it.ceca;
+  });
+}
 function resetLinkFields() { ['new-numista-url', 'new-ucoin-url'].forEach(id => { const e = document.getElementById(id); if (e) e.style.boxShadow = ''; }); }
 
 async function openAdvancedEditFromModal() {
@@ -1096,6 +1202,7 @@ async function openAdvancedEditFromModal() {
   document.getElementById('new-period').value = coinPeriodName(coin);
   document.getElementById('new-denom').value = coin.denom;
   document.getElementById('new-ceca-material').value = coin.cecaMaterial || '';
+  cecaEditLoad(coin);
   document.getElementById('new-km').value = cleanKmValue(coin.km) || 'KM#';
   resetLinkFields();
   document.getElementById('new-rarity').value = coin.rarity || 'C';
@@ -1375,7 +1482,9 @@ async function handleSaveCoin(e) {
     type: coinType({ type: document.getElementById('new-type').value }),
     range: document.getElementById('new-range').value || 'S/F',
     numistaUrl: numVal,
-    ucoinUrl: ucoVal
+    ucoinUrl: ucoVal,
+    cecas: cecaEditCollect(),
+    cecaMode: document.getElementById('new-ceca-mode').value === 'text' ? 'text' : 'icon'
   };
   const imgFront = document.getElementById('new-img-front').value;
   const imgBack = document.getElementById('new-img-back').value;
@@ -1395,6 +1504,7 @@ async function handleSaveCoin(e) {
       coin.countryId = country.id;
       coin.periodId = period.id;
       Object.assign(coin, fields);
+      cecaRemapItems(coin);
     }
   } else {
     savedCoin = {

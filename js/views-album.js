@@ -473,7 +473,7 @@ function matchesAlbumFilter(c) {
   if (!q) return true;
   const p = periodById(c.periodId);
   const itemsText = (c.items || []).map(i => `${i.year} ${i.grade} ${i.notes}`).join(' ');
-  const haystack = [c.denom, c.km, c.cecaMaterial, c.rarity, c.range, p ? p.name : '', itemsText]
+  const haystack = [c.denom, c.km, c.cecaMaterial, coinCecas(c).map(x => x.n).join(' '), c.rarity, c.range, p ? p.name : '', itemsText]
     .map(v => String(v ?? '').toLowerCase()).join(' ');
   return q.split(/\s+/).every(word => haystack.includes(word));
 }
@@ -1120,6 +1120,15 @@ function renderCoinCard(c, opts) {
 
   // La ceca/variante siempre es libre; en las de plata, el valor calculado ocupa la casilla de rareza (mismo color de la etiqueta PLATA)
   const cecaOrValue = hasCeca ? esc(c.cecaMaterial) : '—';
+  // v9.49: cecas. Ficha normal con iconos: los iconos ocupan la casilla de la ceca (encendido = conseguida). Ficha base o modo texto: solo el contador «2/4»
+  const cecaSrc = isBase ? opts.group[0] : c, ceList = coinCecas(cecaSrc), ceOwn = cecaOwnedSet(cecaSrc);
+  const ceOwnN = ceList.filter(x => ceOwn.has(x.n)).length;
+  const ceIcons = ceList.length && !isBase && cecaSrc.cecaMode !== 'text' && ceList.length <= 6 && ceList.every(x => x.i);
+  const ceCell = !ceList.length ? '' : (ceIcons
+    ? `<div class="xc-cell xc-soft xc-cecas w-[55%]" title="${esc(ceList.map(x => x.n + (ceOwn.has(x.n) ? ' ✓' : '')).join(' · '))}">${ceList.map(x => cecaGlyph(x.i, ceOwn.has(x.n) ? 'on' : 'off', x.d)).join('')}</div>`
+    : `<div class="xc-cell xc-soft w-[55%]" style="font-weight:700;font-size:11px" title="${esc(ceList.map(x => x.n + (ceOwn.has(x.n) ? ' ✓' : '')).join(' · '))}"><i class="fa-solid fa-stamp" style="margin-right:4px"></i>${ceOwnN}/${ceList.length} cecas</div>`);
+  const ceChip = (ceList.length && isBase) ? `<span class="xc-cc" title="Cecas conseguidas: ${esc(ceList.map(x => x.n + (ceOwn.has(x.n) ? ' ✓' : '')).join(' · '))}"><i class="fa-solid fa-stamp"></i>${ceOwnN}/${ceList.length}</span>` : '';
+  const ceMiss = ceList.length > 0 && ceOwnN < ceList.length;
   const rarityHtml = isPlata ? `<span class="xc-price">${computeCoinSilverValue(c) || '0,00 €'}</span>` : esc(c.rarity || '-');
 
   const id = esc(c.id);
@@ -1153,7 +1162,7 @@ function renderCoinCard(c, opts) {
       ontouchmove="handleCoinTouchMove(event)"
       onclick="handleCoinClick(event, '${id}')"`}
       ${isBase ? `data-vkey="${esc(compactGroupKey(c))}" data-vok="${(opts.ok || []).map(esc).join(',')}"` : ''}
-      class="xc ${cardBorderClass}${c.acquired ? ' xc-own' : ''}${(isBase && c.acquired && opts.group.some(x => !x.acquired)) ? ' xc-partial' : ''}${(isBase && opts.group.some(x => (x.items || []).some(i => i && i.grade === 'F'))) ? ' xc-fvar' : ''}">
+      class="xc ${cardBorderClass}${c.acquired ? ' xc-own' : ''}${((isBase && c.acquired && opts.group.some(x => !x.acquired)) || (c.acquired && ceMiss)) ? ' xc-partial' : ''}${(isBase && opts.group.some(x => (x.items || []).some(i => i && i.grade === 'F'))) ? ' xc-fvar' : ''}">
 
       ${typeDot}
       ${topLeft}
@@ -1162,6 +1171,7 @@ function renderCoinCard(c, opts) {
 
       <div class="relative w-full flex justify-center">
       ${gradeMark}
+      ${ceChip}
       ${linkWarnHtml(c, opts)}
       ${variantMarkHtml(c)}
       <div class="w-28 h-28 sm:w-32 sm:h-32 my-0.5 coin-perspective" onclick="flipGridCoin(event, '${id}')">
@@ -1203,7 +1213,7 @@ function renderCoinCard(c, opts) {
           })()}
           ${isBase
             ? `<div class="xc-cell xc-multi w-[55%]" title="${opts.group.length} variantes · toca la ficha para verlas"><i class="fa-solid fa-layer-group"></i><span>${opts.group.length} VARIANTES</span></div>`
-            : `<div class="xc-cell xc-soft w-[55%]" style="font-weight:600;font-size:11px">${cecaOrValue}</div>`}
+            : (ceCell || `<div class="xc-cell xc-soft w-[55%]" style="font-weight:600;font-size:11px">${cecaOrValue}</div>`)}
         </div>
       </div>
     </div>

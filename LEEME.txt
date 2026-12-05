@@ -261,3 +261,7 @@ v9.45: nuevo estado BAZI (borde y marca visual #07e0b3, como TBD); aparece en el
 v9.46: rareza SET = #ff66c4.
 v9.47: Editar ficha: boton "pegar" al final de los campos de enlace Numista y Ucoin (pega lo copiado y lo valida).
 v9.48: Album (admin, PC, epocas contraidas): mantener pulsado y arrastrar para reordenar epocas; doble clic en el nombre para renombrar en el sitio.
+v9.49: CECAS. En Editar ficha, casilla "Esta moneda tiene cecas" (lista de cecas, con icono o solo texto). Cada ejemplar elige su ceca; la ficha desplegada muestra burbujas de cecas (encendida = conseguida); en la tarjeta, iconos (o contador 2/4 en fichas base y modo texto); ceca incompleta = marca parcial.
+v9.50: nuevo icono propio de ceca: lechuza (chouette), silueta tenida con el color del texto; el primero del selector de iconos.
+v9.50: nuevo icono propio de ceca: lechuza (chouette), silueta tenida con el color del texto; el primero del selector de iconos.
+v9.51: iconos de ceca propios: boton "Subir icono" en el selector de iconos (SVG/PNG/JPG; se convierte a silueta de 96 px, se guarda en la ficha y en "mis iconos" de este dispositivo).
