@@ -260,3 +260,4 @@ v9.44: rareza UR = #cb6ce6 (HR ya era #8c52ff). En Editar ficha, los campos de e
 v9.45: nuevo estado BAZI (borde y marca visual #07e0b3, como TBD); aparece en el desplegable de estado y en Estadisticas.
 v9.46: rareza SET = #ff66c4.
 v9.47: Editar ficha: boton "pegar" al final de los campos de enlace Numista y Ucoin (pega lo copiado y lo valida).
+v9.48: Album (admin, PC, epocas contraidas): mantener pulsado y arrastrar para reordenar epocas; doble clic en el nombre para renombrar en el sitio.

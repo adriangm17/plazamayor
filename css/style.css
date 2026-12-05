@@ -1869,3 +1869,10 @@ select.xf-year { width:74px; appearance:none; -webkit-appearance:none; text-alig
     linear-gradient(to top right, transparent calc(50% - 15px), rgb(var(--xc-mark)) calc(50% - 15px), rgb(var(--xc-mark)) calc(50% + 15px), transparent calc(50% + 15px)); }
 .opt-mark .xc.xc-own.xc-partial::after { background:linear-gradient(to top right, transparent calc(50% - 15px), rgb(var(--xc-mark)) calc(50% - 15px), rgb(var(--xc-mark)) calc(50% + 15px), transparent calc(50% + 15px)); }
 .opt-mark .xc.xc-own.xc-merge-target::after { opacity:1; }
+
+/* v9.48: Álbum (administrador, ratón): épocas contraídas ordenables y renombrado en el sitio */
+.xa-sortable .xa-head { cursor:grab; }
+.xa-sortable .xa-head:active { cursor:grabbing; }
+.xa-dragmode .xa-sec:not(.xa-dragging) .xa-grid { display:none !important; }
+.xa-dragging { user-select:none; }
+.xa-head .xa-pname-in { height:34px; font-size:18px; font-style:italic; font-family:'Poppins',sans-serif; width:100%; min-width:0; }

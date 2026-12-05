@@ -323,6 +323,132 @@ function togglePeriodMissing(periodId) {
   renderSections();
 }
 
+/* v9.48 (administrador, ordenador, períodos contraídos):
+   · mantener pulsado el ratón sobre una época y arrastrar arriba/abajo la recoloca
+   · doble clic sobre su nombre lo edita en el sitio (Enter guarda, Esc cancela) */
+const PERIOD_HOLD_MS = 350;
+let periodDrag = null;
+let periodDragSuppressClick = false;
+function periodDragStart(e) {
+  if (periodDrag || e.pointerType !== 'mouse' || e.button !== 0 || !catalogEditAllowed()) return;
+  if (e.target.closest('button, select, input, a, [data-nodrag]')) return;
+  const card = e.currentTarget.closest('.xa-sec');
+  if (!card) return;
+  periodDrag = { card, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, y: e.clientY, active: false, scrollRaf: 0 };
+  periodDrag.timer = setTimeout(periodDragActivate, PERIOD_HOLD_MS);
+  window.addEventListener('pointermove', periodDragMove);
+  window.addEventListener('pointerup', periodDragEnd);
+  window.addEventListener('pointercancel', periodDragEnd);
+}
+function periodDragActivate() {
+  const d = periodDrag; if (!d) return;
+  d.active = true;
+  const topBefore = d.card.getBoundingClientRect().top;
+  const box = document.getElementById('album-sections');
+  if (box) box.classList.add('xa-dragmode');   // los demás períodos abiertos se pliegan (solo visualmente)
+  d.startY = d.y - (topBefore - d.card.getBoundingClientRect().top);
+  const s = d.card.style;
+  s.transition = 'none'; s.position = 'relative'; s.zIndex = '40'; s.transform = 'scale(1.01)'; s.boxShadow = '0 14px 34px rgba(0,0,0,.35)';
+  d.card.classList.add('xa-dragging');
+  d.scrollRaf = requestAnimationFrame(periodAutoScroll);
+}
+function periodDragMove(e) {
+  const d = periodDrag; if (!d || e.pointerId !== d.pointerId) return;
+  d.y = e.clientY;
+  if (!d.active) { if (Math.abs(e.clientX - d.startX) > 8 || Math.abs(e.clientY - d.startY) > 8) periodDragCleanup(); return; }
+  e.preventDefault();
+  periodDragPlace();
+}
+function periodDragPlace() {
+  const d = periodDrag; if (!d || !d.active) return;
+  const card = d.card;
+  const apply = () => { card.style.transform = `translateY(${d.y - d.startY}px) scale(1.01)`; };
+  apply();
+  for (let guard = 0; guard < 6; guard++) {
+    const r = card.getBoundingClientRect(), center = r.top + r.height / 2;
+    const prev = card.previousElementSibling, next = card.nextElementSibling;
+    let target = null, before = false;
+    if (prev && prev.dataset.pid !== undefined) { const pr = prev.getBoundingClientRect(); if (center < pr.top + pr.height / 2) { target = prev; before = true; } }
+    if (!target && next && next.dataset.pid !== undefined) { const nr = next.getBoundingClientRect(); if (center > nr.top + nr.height / 2) { target = next; before = false; } }
+    if (!target) break;
+    const visualTop = r.top;
+    if (before) target.before(card); else target.after(card);
+    card.style.transform = 'scale(1.01)';
+    d.startY = d.y - (visualTop - card.getBoundingClientRect().top);
+    apply();
+  }
+}
+function periodAutoScroll() {
+  const d = periodDrag; if (!d || !d.active) return;
+  const edge = 90, vh = window.innerHeight; let step = 0;
+  if (d.y < edge) step = -Math.ceil((edge - d.y) / 6); else if (d.y > vh - edge) step = Math.ceil((d.y - (vh - edge)) / 6);
+  if (step) { const b = window.scrollY; window.scrollBy(0, step); const m = window.scrollY - b; if (m) { d.startY -= m; periodDragPlace(); } }
+  d.scrollRaf = requestAnimationFrame(periodAutoScroll);
+}
+function periodDragEnd(e) {
+  const d = periodDrag; if (!d || (e && e.pointerId !== d.pointerId)) return;
+  const wasActive = d.active;
+  periodDragCleanup();
+  if (!wasActive) return;
+  periodDragSuppressClick = true; setTimeout(() => { periodDragSuppressClick = false; }, 350);
+  const shown = [...document.querySelectorAll('#album-sections [data-pid]')].map(el => el.dataset.pid);
+  const full = periodsOfCountry(currentCountryId).map(p => p.id);
+  const slots = full.map((k, i) => shown.includes(k) ? i : -1).filter(i => i >= 0);   // con filtros solo se recolocan los visibles, en sus mismos huecos
+  const merged = full.slice(); slots.forEach((slot, n) => { merged[slot] = shown[n]; });
+  if (merged.join('|') !== full.join('|')) { merged.forEach((id, i) => { const p = periodById(id); if (p) p.order = i; }); persistMeta(); }
+  render();
+}
+function periodDragCleanup() {
+  const d = periodDrag; if (!d) return;
+  clearTimeout(d.timer); cancelAnimationFrame(d.scrollRaf);
+  if (d.active) {
+    const s = d.card.style; s.transition = s.position = s.zIndex = s.transform = s.boxShadow = '';
+    d.card.classList.remove('xa-dragging');
+    const box = document.getElementById('album-sections'); if (box) box.classList.remove('xa-dragmode');
+  }
+  window.removeEventListener('pointermove', periodDragMove);
+  window.removeEventListener('pointerup', periodDragEnd);
+  window.removeEventListener('pointercancel', periodDragEnd);
+  periodDrag = null;
+}
+window.addEventListener('click', e => { if (periodDragSuppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+// Doble clic sobre el nombre de una época contraída (administrador): edición en el sitio.
+// El primer clic ya la desplegó (toggleCollapse), así que "ahora abierta" = "estaba contraída"; el segundo se intercepta, se vuelve a contraer y se edita.
+window.addEventListener('click', e => {
+  if (e.detail < 2 || !e.target.closest) return;
+  const nm = e.target.closest('#album-sections .xa-pname'); if (!nm || !catalogEditAllowed()) return;
+  const sec = nm.closest('.xa-sec'); if (!sec) return;
+  const pid = sec.dataset.pid, p = periodById(pid); if (!p) return;
+  if (periodIsCollapsed(p)) return;   // estaba abierta: doble clic normal (abre y cierra), sin edición
+  e.stopPropagation(); e.preventDefault();
+  toggleCollapse(pid);   // vuelve a contraerla (re-pinta)
+  const span = document.querySelector('#period-section-' + CSS.escape(pid) + ' .xa-pname'); if (span) periodRenameInline(p, span);
+}, true);
+function periodRenameInline(p, span) {
+  const ptp = periodTitleParts(p);
+  const m = p.name.trim().match(/^(.*?)\s*\(([\d\s–-]+)\)\s*$/);
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.className = 'xe-in xe-strong xa-pname-in'; inp.value = ptp.name; inp.maxLength = 80; inp.setAttribute('data-nodrag', '');
+  inp.addEventListener('click', ev => ev.stopPropagation());
+  inp.addEventListener('pointerdown', ev => ev.stopPropagation());
+  let done = false;
+  const finish = save => {
+    if (done) return; done = true;
+    const v = inp.value.trim();
+    if (save && v && v !== ptp.name) {
+      const newName = m ? `${v} (${m[2]})` : v;
+      const clash = periods.find(x => x.id !== p.id && x.countryId === p.countryId && normName(x.name) === normName(newName));
+      if (clash) alert('Ya existe un período con este nombre en este país.');
+      else { p.name = newName; persistMeta(); }
+    }
+    render();
+  };
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); finish(true); } else if (ev.key === 'Escape') { ev.preventDefault(); finish(false); } });
+  inp.addEventListener('blur', () => finish(true));
+  span.replaceWith(inp); inp.focus(); inp.select();
+}
+
 function movePeriod(periodId, direction) {
   const list = periodsOfCountry(currentCountryId);
   const idx = list.findIndex(p => p.id === periodId);
@@ -713,8 +839,8 @@ function renderSections() {
     const ptp = periodTitleParts(p);
 
     return `
-      <section id="period-section-${pid}" class="xa-sec">
-        <div class="xp-head xa-head" onclick="toggleCollapse('${pid}')" role="button" aria-expanded="${!isCollapsed}">
+      <section id="period-section-${pid}" data-pid="${pid}" class="xa-sec${(isCollapsed && catalogEditAllowed()) ? ' xa-sortable' : ''}">
+        <div class="xp-head xa-head" onclick="toggleCollapse('${pid}')" ${(isCollapsed && catalogEditAllowed()) ? 'onpointerdown="periodDragStart(event)"' : ''} role="button" aria-expanded="${!isCollapsed}">
           <span class="xp-num">${num}</span>
           <span class="xa-ptitle">
             <span class="xp-title xa-pname" title="${esc(periodDisplayName(p))}">${esc(ptp.name)}</span>
