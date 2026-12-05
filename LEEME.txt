@@ -265,3 +265,4 @@ v9.49: CECAS. En Editar ficha, casilla "Esta moneda tiene cecas" (lista de cecas
 v9.50: nuevo icono propio de ceca: lechuza (chouette), silueta tenida con el color del texto; el primero del selector de iconos.
 v9.50: nuevo icono propio de ceca: lechuza (chouette), silueta tenida con el color del texto; el primero del selector de iconos.
 v9.51: iconos de ceca propios: boton "Subir icono" en el selector de iconos (SVG/PNG/JPG; se convierte a silueta de 96 px, se guarda en la ficha y en "mis iconos" de este dispositivo).
+v9.52: Identificar: si el pais esta Sin clasificar sale aviso de obras ("Error - estamos trabajando en ello / verifica de otra forma") con mini ficha (denominacion, pais, año).

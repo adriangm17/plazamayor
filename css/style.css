@@ -1903,3 +1903,17 @@ select.xf-ceca { order:9; flex:1 1 100%; width:100%; background:var(--xp-sand-l)
 .xe-clib { flex:1 1 100%; display:flex; flex-wrap:wrap; gap:4px; padding-top:4px; border-top:1px solid rgba(var(--xp-plum-rgb),.2); }
 .xe-clib-i { position:relative; display:inline-block; }
 .xe-clib-i b { position:absolute; top:-5px; right:-3px; width:15px; height:15px; border-radius:50%; background:var(--xp-plum); color:var(--xp-sand-l); font-size:11px; line-height:15px; text-align:center; cursor:pointer; }
+
+/* v9.52 · identificar: país sin clasificar → aviso de obras + mini ficha */
+.xid-k-wip { background:repeating-linear-gradient(-45deg,#f6b21a 0 16px,#2a2233 16px 32px); color:var(--xp-plum-d); padding:0; overflow:hidden; }
+.xid-k-wip > .xid-bico, .xid-k-wip > div { background:#f6b21a; }
+.xid-k-wip { gap:0; border:3px solid #2a2233; }
+.xid-k-wip .xid-bico { border-radius:0; width:auto; height:auto; align-self:stretch; padding:0 16px; background:#2a2233; color:#f6b21a; font-size:30px; }
+.xid-k-wip > div { padding:12px 14px; flex:1; }
+.xid-k-wip h3 { font-size:19px; }
+.xid-mini { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:20px; background:var(--xp-sand-l); border:2px solid var(--xp-plum); color:var(--xp-plum); }
+.xid-mini-ico { flex:none; width:44px; height:44px; border-radius:50%; background:var(--xp-plum); color:#f6b21a; display:flex; align-items:center; justify-content:center; font-size:20px; }
+.xid-mini-b { min-width:0; } .xid-mini-b b { display:block; font-family:'Poppins',sans-serif; font-style:italic; font-weight:800; font-size:20px; line-height:1.1; }
+.xid-mini-r { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:4px; font-size:13px; font-weight:700; }
+.xid-mini-r .xf-flag { width:30px; height:20px; min-height:20px; border-radius:4px; display:inline-block; flex:none; }
+.xid-mini-y i { color:var(--xp-orange); margin-right:3px; }

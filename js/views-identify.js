@@ -195,6 +195,8 @@ function identMatch(ex, refine) {
   const country = identFindCountry(ex.country);
   if (!country) { res.state = 'none'; res.reason = 'country'; return res; }
   res.country = country;
+  // v9.52: países «Sin clasificar» (no salen en el índice): la identificación aún no los soporta → aviso de obras + mini ficha para verificar a mano
+  if (!country.continent || country.continent === UNCLASSIFIED) { res.state = 'wip'; res.reason = 'unclassified'; return res; }
   const exUnits = identUnitKeys(ex.denomination_unit || '');
   const year = Number(ex.year) || null;
   const cands = coins.filter(c => c.countryId === country.id && Math.abs((identCoinDenom(c).value ?? -1) - value) < 1e-9);
@@ -787,7 +789,7 @@ function identSeenHtml(ex) {
 }
 
 function identBanner(kind, title, sub) {
-  const ico = { have: 'fa-circle-check', miss: 'fa-circle-exclamation', none: 'fa-circle-question', ambiguous: 'fa-clone', unreadable: 'fa-eye-slash' }[kind];
+  const ico = { wip: 'fa-person-digging', have: 'fa-circle-check', miss: 'fa-circle-exclamation', none: 'fa-circle-question', ambiguous: 'fa-clone', unreadable: 'fa-eye-slash' }[kind];
   return `<div class="xid-banner xid-k-${kind}"><span class="xid-bico"><i class="fa-solid ${ico}"></i></span><div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div></div>`;
 }
 
@@ -810,6 +812,15 @@ function identResultHtml() {
   if (m.state === 'unreadable') {
     const why = { nocoin: 'La imagen no parece una moneda.', nocountry: 'No he podido leer el país.', novalue: 'No he podido leer el valor.' }[m.reason] || 'No he podido leerla.';
     return html + identBanner('unreadable', 'No he podido leerla', why + ' Prueba con más luz, una foto más cercana o añade la otra cara.') + seen + note;
+  }
+  if (m.state === 'wip') {
+    // Mini ficha con lo que se ha leído: denominación, país y año (para comprobarla a mano en la colección)
+    const den = ex.denomination_text || [ex.denomination_value, ex.denomination_unit].filter(x => x != null && x !== '').join(' ') || '—';
+    const co = m.country, flag = co ? `<span class="xf-flag" style="background:${flagLayers(co).replace(/"/g, '&quot;')}"></span>` : '';
+    return html + identBanner('wip', 'Error · Estamos trabajando en ello', 'Verifica de otra forma.')
+      + `<div class="xid-mini"><span class="xid-mini-ico"><i class="fa-solid fa-helmet-safety"></i></span>
+          <div class="xid-mini-b"><b>${esc(den)}</b><div class="xid-mini-r">${flag}<span>${esc(co ? co.name : ex.country)}</span><span class="xid-mini-y"><i class="fa-regular fa-calendar"></i> ${ex.year ? esc(ex.year) : 's/f'}</span></div></div></div>`
+      + note;
   }
   if (m.state === 'none') {
     const why = m.reason === 'country'
